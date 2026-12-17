@@ -47,6 +47,11 @@ def _parse_gwl(gwl, errors, notes):
     if gwl is None:
         errors.append("gwl is required: groundwater level in metres below ground.")
         return None
+    if isinstance(gwl, str):
+        try:
+            gwl = float(gwl.strip())
+        except ValueError:
+            pass  # still a str, rejected below
     if isinstance(gwl, bool) or not isinstance(gwl, Real):
         errors.append(f"gwl must be a number of metres, got {gwl!r}.")
         return None

@@ -3,7 +3,9 @@
 Rule data for the AquaViz farmer dashboard, in `crop_guidance/rules.py`
 (version `crop-guidance-rules-1.0.0`). No machine learning, historical data or
 network requests. The file holds data only; `crop_guidance/engine.py` applies it:
-`recommend_crops(gwl, month)`. Test from this folder with `python -m unittest`.
+`recommend_crops(gwl, month)`. Test from the repository root with
+`python -m unittest discover -s crop_guidance/tests -t crop_guidance`.
+Expert review checklist: `EXPERT_REVIEW.md`.
 
 ## How the rules apply
 
