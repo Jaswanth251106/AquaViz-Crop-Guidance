@@ -38,3 +38,32 @@ rating, not an FAO figure.
 
 No FAO range, so these need expert confirmation: Ragi, Tur, Chickpea, Mustard,
 Lentil, Cucumber.
+
+## HTTP API
+
+Run from this folder:
+
+```sh
+pip install -r requirements.txt
+python -m uvicorn app:app --port 8100
+```
+
+| Route | Purpose |
+|-------|---------|
+| `POST /crop-advice` | Body `{"gwl": 18, "month": "Dec"}` |
+| `GET /crop-advice?gwl=18&month=12` | Same advice from a query string |
+| `GET /crop-advice/rules` | All rule tables |
+| `GET /health` | Status and rules version (standalone app only) |
+
+Bad input returns HTTP 422: `{"status": "INVALID_INPUT", "errors": [...]}`.
+
+To mount the router in another FastAPI app, with this folder on the Python path:
+
+```python
+from crop_guidance.api import router
+
+app.include_router(router)  # add prefix="/api" to serve it under /api
+```
+
+The standalone app allows CORS from all origins; a host app keeps its own CORS
+settings.
