@@ -2,7 +2,8 @@
 
 Rule data for the AquaViz farmer dashboard, in `crop_guidance/rules.py`
 (version `crop-guidance-rules-1.0.0`). No machine learning, historical data or
-network requests. The file holds data only; the code that applies it is separate.
+network requests. The file holds data only; `crop_guidance/engine.py` applies it:
+`recommend_crops(gwl, month)`. Test from this folder with `python -m unittest`.
 
 ## How the rules apply
 
@@ -21,7 +22,7 @@ network requests. The file holds data only; the code that applies it is separate
 
    Depths above 200 m (`MAX_PLAUSIBLE_DEPTH_M`) are treated as implausible.
 3. **Effective level** = band level + season adjustment (Kharif +1, Rabi 0,
-   Zaid -1). The code applying the rules must keep the result within 0-4.
+   Zaid -1). The engine keeps the result within 0-4.
 4. **Allowed water need**: level 4 allows High, Medium and Low crops; levels 3
    and 2 allow Medium and Low; levels 1 and 0 allow Low only.
 5. `CROPS` for the season are filtered by allowed need. Show `DISCLAIMER` with
