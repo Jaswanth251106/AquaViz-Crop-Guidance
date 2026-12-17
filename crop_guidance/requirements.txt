@@ -1,4 +1,4 @@
-fastapi
-uvicorn
-pydantic>=2
-httpx
+fastapi>=0.139.0
+uvicorn>=0.51.0
+pydantic>=2.12.5
+httpx>=0.28.1

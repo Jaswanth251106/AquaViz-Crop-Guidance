@@ -1,8 +1,11 @@
 """HTTP routes for crop guidance. Mount with app.include_router(router)."""
 
+from inspect import isawaitable
 from typing import Any
 
-from fastapi import APIRouter
+from fastapi import APIRouter, FastAPI, Request
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -18,11 +21,31 @@ class CropAdviceRequest(BaseModel):
     month: Any = None
 
 
+def _invalid(errors):
+    return JSONResponse(status_code=422, content={"status": "INVALID_INPUT", "errors": errors})
+
+
+def install_error_handlers(app: FastAPI):
+    """Give request validation errors on these routes the INVALID_INPUT shape.
+
+    Other routes keep the handler the app had when this was called.
+    """
+    previous = app.exception_handlers.get(RequestValidationError, request_validation_exception_handler)
+
+    async def handler(request: Request, exc: RequestValidationError):
+        if getattr(request.scope.get("endpoint"), "__module__", None) == __name__:
+            return _invalid([f"{'.'.join(map(str, e['loc']))}: {e['msg']}" for e in exc.errors()])
+        response = previous(request, exc)
+        return await response if isawaitable(response) else response
+
+    app.add_exception_handler(RequestValidationError, handler)
+
+
 def _advice(gwl, month):
     try:
         return recommend_crops(gwl, month)
     except InputError as error:
-        return JSONResponse(status_code=422, content={"status": "INVALID_INPUT", "errors": error.errors})
+        return _invalid(error.errors)
 
 
 @router.post("/crop-advice")

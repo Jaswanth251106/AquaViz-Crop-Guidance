@@ -1,8 +1,10 @@
 import unittest
 
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app import app
+from crop_guidance.api import install_error_handlers, router
 
 client = TestClient(app)
 
@@ -31,6 +33,28 @@ class ApiTest(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["status"], "INVALID_INPUT")
         self.assertEqual(len(response.json()["errors"]), 2)
+
+    def test_non_object_body(self):
+        for response in (
+            client.post("/crop-advice", json=[18, 12]),
+            client.post("/crop-advice", content="{", headers={"content-type": "application/json"}),
+        ):
+            self.assertEqual(response.status_code, 422)
+            self.assertEqual(response.json()["status"], "INVALID_INPUT")
+            self.assertTrue(all(isinstance(e, str) for e in response.json()["errors"]))
+
+    def test_host_app_keeps_its_own_errors(self):
+        host = FastAPI()
+        host.include_router(router, prefix="/api")
+        install_error_handlers(host)
+
+        @host.get("/other")
+        def other(n: int):
+            return n
+
+        host_client = TestClient(host)
+        self.assertEqual(host_client.post("/api/crop-advice", json=[]).json()["status"], "INVALID_INPUT")
+        self.assertIn("detail", host_client.get("/other?n=x").json())
 
     def test_rules(self):
         response = client.get("/crop-advice/rules")
