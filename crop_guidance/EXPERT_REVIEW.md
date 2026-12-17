@@ -113,8 +113,9 @@ Figures borrowed from a related crop (proxies):
 - [ ] These phrases are clear: "is suggested for this water level and season",
   "is suggested only with careful irrigation", "is not advised for this water level
   and season", "water need, not yet confirmed by an expert".
-- [ ] The season sentences are clear, for example "It is Kharif, so crops are suggested
-  as for High water, one step better than your Moderate reading."
+- [ ] The season sentences are clear, for example "It's Kharif (monsoon), so rain adds
+  water: crops are suggested as if your water level were High, one step better than your
+  Moderate reading."
 - [ ] Season notes are clear:
   - Kharif: Monsoon season; rain supports crops and recharges groundwater.
   - Rabi: Cool, dry winter season; crops rely on stored moisture and irrigation.

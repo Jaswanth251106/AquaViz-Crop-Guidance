@@ -12,7 +12,7 @@ to farmers as confirmed advice.
 Python 3.10 or newer.
 
 ```sh
-pip install "git+https://github.com/Jaswanth251106/AquaViz-Crop-Guidance.git@v1.0.1"
+pip install "git+https://github.com/Jaswanth251106/AquaViz-Crop-Guidance.git@v1.0.2"
 ```
 
 Install by this Git URL only: the name `crop_guidance` is not registered on PyPI.

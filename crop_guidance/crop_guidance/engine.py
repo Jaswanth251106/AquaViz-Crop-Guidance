@@ -148,11 +148,15 @@ def recommend_crops(gwl, month) -> dict:
             target.append(_crop_item(crop, band, depth_text, level, allowed))
     recommended.sort(key=lambda item: _NEED_ORDER[item["water_need"]])
 
-    if level != band["level"]:
-        step = "better" if level > band["level"] else "worse"
+    if level > band["level"]:  # only Kharif raises the level
+        season_effect = (
+            f"It's {season} (monsoon), so rain adds water: crops are suggested as if your water level were "
+            f"{effective_band}, one step better than your {band['name']} reading."
+        )
+    elif level < band["level"]:
         season_effect = (
             f"It is {season}, so crops are suggested as for {effective_band} water, "
-            f"one step {step} than your {band['name']} reading."
+            f"one step worse than your {band['name']} reading."
         )
     elif rules.SEASON_ADJUSTMENT[season]:
         season_effect = f"Your water level is already {effective_band}, so {season} does not change the suggestions."

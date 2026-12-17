@@ -117,7 +117,8 @@ class WordingTest(unittest.TestCase):
 
     def test_season_effect(self):
         for gwl, month, expected in (
-            (8, 7, "It is Kharif, so crops are suggested as for High water, one step better than your Moderate reading."),
+            (8, 7, "It's Kharif (monsoon), so rain adds water: crops are suggested as if your water level were High, "
+             "one step better than your Moderate reading."),
             (8, 4, "It is Zaid, so crops are suggested as for Limited water, one step worse than your Moderate reading."),
             (8, 12, "It is Rabi, so crops are suggested for your water level as it is: Moderate."),
             (3, 7, "Your water level is already High, so Kharif does not change the suggestions."),
