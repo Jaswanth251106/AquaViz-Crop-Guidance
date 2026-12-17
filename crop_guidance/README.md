@@ -1,0 +1,37 @@
+# Crop guidance rules
+
+Rule data for the AquaViz farmer dashboard, in `crop_guidance/rules.py`
+(version `crop-guidance-rules-1.0.0`). No machine learning, historical data or
+network requests. The file holds data only; the code that applies it is separate.
+
+## How the rules apply
+
+1. **Season** from the month: Kharif (Jun-Oct), Rabi (Nov-Feb), Zaid (Mar-May).
+   October, February and May also carry a hint that the next season's sowing begins.
+2. **Depth band** from groundwater depth in metres below ground
+   (lower bound included, upper bound excluded):
+
+   | Band     | Depth (m) | Level |
+   |----------|-----------|-------|
+   | High     | under 5   | 4     |
+   | Moderate | 5 to 10   | 3     |
+   | Limited  | 10 to 20  | 2     |
+   | Low      | 20 to 40  | 1     |
+   | Very low | 40 and up | 0     |
+
+   Depths above 200 m (`MAX_PLAUSIBLE_DEPTH_M`) are treated as implausible.
+3. **Effective level** = band level + season adjustment (Kharif +1, Rabi 0,
+   Zaid -1). The code applying the rules must keep the result within 0-4.
+4. **Allowed water need**: level 4 allows High, Medium and Low crops; levels 3
+   and 2 allow Medium and Low; levels 1 and 0 allow Low only.
+5. `CROPS` for the season are filtered by allowed need. Show `DISCLAIMER` with
+   every result.
+
+## Sources and limits
+
+Water ranges are from the FAO Irrigation Water Management Training Manual No. 3,
+Table 5 (mm per growing period). `water_need` is the rule's own High/Medium/Low
+rating, not an FAO figure.
+
+No FAO range, so these need expert confirmation: Ragi, Tur, Chickpea, Mustard,
+Lentil, Cucumber.
