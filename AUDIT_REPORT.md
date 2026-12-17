@@ -2,6 +2,8 @@
 
 Audited: commit `5f4584f` (tag `v1.0.0`), 2026-12-17. Audit only: no source file was changed. All runs used fresh virtual environments and clones outside the repository.
 
+**Phase 2 (v1.0.1): approved fixes are done. See [Phase 2 outcome](#phase-2-outcome-v101) at the end. The text below describes `v1.0.0`.**
+
 ## Verdict: READY WITH CONDITIONS
 
 The decision logic does what `rules.py` says (25 of 25 hand-derived cases match), all 23 tests pass on Python 3.10 to 3.13 with 100% line and branch coverage, every FAO figure matches Table 5, and no secrets or known-vulnerable dependencies were found. It is not ready to show farmers as it stands: the API has no body or string size limit and echoes rejected input back in full (a 100 MB request produced a 100 MB response), some output text claims more than the rules support, the backend's data obligations are not named precisely, the rules have had no agriculture expert review, and there is no LICENSE. The test suite is also weaker than its coverage suggests: 13 of 17 deliberate mistakes passed it. No Critical issue was found. Conditions: complete fixes 1 to 5 below before go-live.
@@ -92,3 +94,42 @@ Not checked: `gitleaks`; a concurrent load test; Linux or macOS (Windows only); 
 14. Add package metadata and consider a more specific package name (item 20).
 15. Style: ruff findings, type hints, docstrings, move advisory data to `rules.py` (items 16, 21).
 16. Use a noreply commit email from now on (item 2).
+
+## Phase 2 outcome (v1.0.1)
+
+Approved: fixes 1-13 (13 without the `httpx2` move) and 16. Not approved: 14, 15.
+
+**Status: READY WITH CONDITIONS.** The code conditions are met. Before farmers see results: an agriculture expert must complete `crop_guidance/EXPERT_REVIEW.md`, the backend must follow "What the backend must do" in `INTEGRATION.md`, and the deployment needs the production settings listed there.
+
+Verification: 44 tests pass on Python 3.10.22, 3.11.18, 3.12.16 and 3.13.14 (with `constraints.txt`), on the minimum versions, and after `pip install .[test]`; 100% line and branch coverage; `bandit` no issues; `pip-audit` no known vulnerabilities; `detect-secrets` nothing; `ruff` 4 style findings, the same 4 as before (fix 15). Rule values are identical to `v1.0.0`; only the `why` texts in `rules.py` changed. `RULES_VERSION` stays `crop-guidance-rules-1.0.0`.
+
+Mutation testing: 23 of 23 caught (the 17 from the audit, adapted to the new wording, plus 6 for the new behaviour). In v1.0.0 it was 4 of 17.
+
+| # | Item | Outcome |
+|---|------|---------|
+| 1 | Git state and tag | No change needed. `v1.0.1` is an annotated tag. |
+| 2 | Secrets and personal data | Repository now configured with a GitHub noreply address for new commits. History not rewritten, so earlier commits, including the Phase 1 report commit, keep the old address. |
+| 3 | `.gitignore` | Fixed. |
+| 4 | LICENSE and docs | Fixed: MIT License added; README mount example includes `install_error_handlers`. |
+| 5 | Hand-derived cases | Rules unchanged. |
+| 6 | Rule structure | Summer paddy confirmed as intentional; documented in README and `EXPERT_REVIEW.md`, and covered by a test. |
+| 7 | Reason texts | Fixed: unconfirmed water needs are labelled as such; "can support", "easily met" and "raises the water level" removed; clamped seasons say so. |
+| 8 | Edge inputs | Fixed: `Decimal` accepted; exponents, `_`, non-ASCII digits and strings over 64 characters rejected (so are the strings `"nan"` and `"inf"`); huge values raise `InputError`. |
+| 9 | Test suite | Fixed: `test` extra added. `httpx` deprecation warning remains (move not approved). |
+| 10 | Coverage | Still 100%. |
+| 11 | Mutation testing | Fixed: 23 of 23 caught. |
+| 12 | HTTP API | Fixed: unreadable bodies return 422 `INVALID_INPUT`, not 400. |
+| 13 | Host app integration | Still passing; a host app's 401 from a dependency also passes through (test added). |
+| 14 | Response stability | Field names unchanged. Text values changed (item 7). `notes` now also flags a depth of 0. |
+| 15 | Dependencies | `constraints.txt` added for deployment. |
+| 16 | Static analysis | Unchanged; style left for fix 15. |
+| 17 | Input safety | Fixed: crop routes refuse bodies over 4096 bytes (also without a `Content-Length` header, and when mounted in a host app); echoed values are cut to 50 characters. A 100 MB request now gets a 69-byte reply. |
+| 18 | CORS, auth, rate limit | Documented under "Production settings" in `INTEGRATION.md`. `app.py` still allows all origins. |
+| 19 | Logging | Unchanged. |
+| 20 | Supply chain | Open (fix 14 not approved). `INTEGRATION.md` now says to install by Git URL only. |
+| 21 | Quality | Open (fix 15 later). |
+| 22 | Performance | 1,000 HTTP POSTs: about 1 s. |
+| 23 | Python versions | 3.10-3.13 pass. |
+| 24 | FAO figures | Unchanged; all proxies now listed in `EXPERT_REVIEW.md`, with the Ragi question. |
+| 25 | Expert review and claims | Questions added and README says "not yet reviewed". **The review itself is open.** The `disclaimer` field was not changed. |
+| 26 | Data contract | Documented (GGZ/HGZ only, never MS4/MSL, no 0 or placeholder, show the reading's date) and a note is added at depth 0. The module cannot enforce it; the datatype codes were not checked against the live portal. |

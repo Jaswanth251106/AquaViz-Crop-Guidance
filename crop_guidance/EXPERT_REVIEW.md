@@ -25,6 +25,14 @@ Depth is in metres below ground.
       Low and Very low: low water crops only.
 - [ ] In July, rice is suggested when water is up to 10 m deep. Is that right?
 - [ ] Depths over 200 m are refused as a data error.
+- [ ] In Kharif, sugarcane and cotton are also suggested when water is under 10 m deep. Is that right?
+- [ ] Summer paddy is never suggested in Zaid, at any depth. It is shown as "not advised". This is intended: do you agree?
+- [ ] A negative reading is read as the same depth below ground.
+- [ ] A reading of 0 is accepted as water at ground level, with a note asking to check it.
+- [ ] Advice messages appear at the right times:
+  - drip or sprinkler irrigation: level after the season step is Low or Very low;
+  - early or evening irrigation: Zaid, level after the season step Limited or lower;
+  - no new deep borewells: measured depth 20 m or more.
 
 ## 2. Water need of each crop
 
@@ -39,18 +47,21 @@ Chickpea, Mustard, Lentil, Cucumber.
 Figures borrowed from a related crop (proxies):
 
 - Moong and Urad use the FAO "bean" row.
-- Fodder sorghum uses the FAO "sorghum/millet" row.
+- Fodder sorghum uses the FAO "sorghum/millet" row, as do Jowar and Bajra.
+- Watermelon and Muskmelon use the FAO "melon" row.
+- Summer paddy uses the FAO "rice (paddy)" row. Groundnut uses "peanut".
+- [ ] Ragi has no figure here. Should it use the "sorghum/millet" row, as Bajra does?
 
 ### Kharif
 
 | OK | Crop | Water need | FAO figure (mm) | Reason shown to the farmer |
 |----|------|------------|-----------------|----------------------------|
-| [ ] | Rice | High | 450-700 | Standing water adds flooding losses on top of the FAO range. |
-| [ ] | Sugarcane | High | 1500-2500 | Long duration and very high total water use. |
-| [ ] | Cotton | High | 700-1300 | Long season with high water use. |
-| [ ] | Maize | Medium | 500-800 | Moderate water use; sensitive to stress at flowering. |
-| [ ] | Soybean | Medium | 450-700 | Moderate water use, well suited to monsoon rain. |
-| [ ] | Groundnut | Medium | 500-700 | Moderate water use; needs moisture at pegging and pod filling. |
+| [ ] | Rice | High | 450-700 | Keeping the field flooded loses extra water. |
+| [ ] | Sugarcane | High | 1500-2500 | Stays in the field a long time and uses a lot of water. |
+| [ ] | Cotton | High | 700-1300 | Stays in the field for a long season. |
+| [ ] | Maize | Medium | 500-800 | Needs enough water at flowering. |
+| [ ] | Soybean | Medium | 450-700 | Grows well with monsoon rain. |
+| [ ] | Groundnut | Medium | 500-700 | Needs moisture at pegging and pod filling. |
 | [ ] | Jowar | Low | 450-650 | Hardy, drought-tolerant cereal. |
 | [ ] | Bajra | Low | 450-650 | Very drought-tolerant millet. |
 | [ ] | Ragi | Low | **none** | Hardy millet often grown rainfed. |
@@ -65,7 +76,7 @@ Figures borrowed from a related crop (proxies):
 | [ ] | Potato | High | 500-700 | Needs frequent irrigation. |
 | [ ] | Onion | High | 350-550 | Shallow roots need frequent irrigation. |
 | [ ] | Wheat | Medium | 450-650 | Needs several irrigations at key growth stages. |
-| [ ] | Sunflower | Medium | 600-1000 | Moderate irrigation need; deep roots. |
+| [ ] | Sunflower | Medium | 600-1000 | Deep roots help it find moisture. |
 | [ ] | Chickpea | Low | **none** | Grows largely on stored soil moisture. |
 | [ ] | Mustard | Low | **none** | Needs few irrigations. |
 | [ ] | Lentil | Low | **none** | Needs little irrigation. |
@@ -77,8 +88,8 @@ Figures borrowed from a related crop (proxies):
 | OK | Crop | Water need | FAO figure (mm) | Reason shown to the farmer |
 |----|------|------------|-----------------|----------------------------|
 | [ ] | Summer paddy | High | 450-700 | Standing water in summer heat means large losses. |
-| [ ] | Watermelon | Medium | 400-600 | Moderate water use in summer. |
-| [ ] | Muskmelon | Medium | 400-600 | Moderate water use in summer. |
+| [ ] | Watermelon | Medium | 400-600 | Grown in the hot season. |
+| [ ] | Muskmelon | Medium | 400-600 | Grown in the hot season. |
 | [ ] | Cucumber | Medium | **none** | Needs regular, light irrigation. |
 | [ ] | Tomato | Medium | 400-800 | Needs regular irrigation. |
 | [ ] | Moong | Low | 300-500 | Short-duration summer pulse. |
@@ -99,7 +110,11 @@ Figures borrowed from a related crop (proxies):
 ## 5. Farmer-friendly wording
 
 - [ ] The depth descriptions in section 1 and the reasons in section 2 are clear to a farmer.
-- [ ] "Easily met" and "workable with careful irrigation" (medium water crops) are clear.
+- [ ] These phrases are clear: "is suggested for this water level and season",
+  "is suggested only with careful irrigation", "is not advised for this water level
+  and season", "water need, not yet confirmed by an expert".
+- [ ] The season sentences are clear, for example "It is Kharif, so crops are suggested
+  as for High water, one step better than your Moderate reading."
 - [ ] Season notes are clear:
   - Kharif: Monsoon season; rain supports crops and recharges groundwater.
   - Rabi: Cool, dry winter season; crops rely on stored moisture and irrigation.

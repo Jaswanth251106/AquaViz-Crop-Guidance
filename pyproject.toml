@@ -4,10 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "crop_guidance"
-version = "1.0.0"
+version = "1.0.1"
 description = "Rule-based crop guidance from groundwater depth and month."
 requires-python = ">=3.10"
 dependencies = ["fastapi>=0.139.0", "pydantic>=2.12.5"]
+
+[project.optional-dependencies]
+test = ["httpx>=0.28.1"]
 
 [tool.setuptools]
 package-dir = {"" = "crop_guidance"}

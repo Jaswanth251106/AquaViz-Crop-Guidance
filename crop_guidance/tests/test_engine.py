@@ -95,7 +95,7 @@ class RecommendationTest(unittest.TestCase):
     def test_cucumber_detail(self):
         items = recommend_crops(8, 4)["recommended_crops"]
         cucumber = next(c for c in items if c["crop"] == "Cucumber")
-        self.assertEqual(cucumber["water_need_detail"], "medium-water crop (agronomic guidance)")
+        self.assertEqual(cucumber["water_need_detail"], "Medium water need, not yet confirmed by an expert")
 
 
 class BadInputTest(unittest.TestCase):

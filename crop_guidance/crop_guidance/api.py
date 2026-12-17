@@ -7,22 +7,50 @@ from fastapi import APIRouter, FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.routing import APIRoute
 from pydantic import BaseModel
+from starlette.exceptions import HTTPException
 
 from . import rules
 from .engine import InputError, recommend_crops
 
-router = APIRouter(tags=["crop guidance"])
+MAX_BODY_BYTES = 4096
+
+
+def _invalid(errors):
+    return JSONResponse(status_code=422, content={"status": "INVALID_INPUT", "errors": errors})
+
+
+class _CropRoute(APIRoute):
+    """Limit the body size and report unreadable bodies as INVALID_INPUT."""
+
+    def get_route_handler(self):
+        handle = super().get_route_handler()
+
+        async def limited(request: Request):
+            body = b""
+            async for chunk in request.stream():
+                body += chunk
+                if len(body) > MAX_BODY_BYTES:
+                    return _invalid([f"body: larger than {MAX_BODY_BYTES} bytes."])
+            request._body = body  # the stream is consumed; hand FastAPI the bytes
+            try:
+                return await handle(request)
+            except HTTPException as error:
+                if error.status_code != 400:
+                    raise
+                return _invalid(["body: could not be read as JSON."])
+
+        return limited
+
+
+router = APIRouter(tags=["crop guidance"], route_class=_CropRoute)
 
 
 class CropAdviceRequest(BaseModel):
     # Any: the engine validates, so pydantic must not coerce or reject first.
     gwl: Any = None
     month: Any = None
-
-
-def _invalid(errors):
-    return JSONResponse(status_code=422, content={"status": "INVALID_INPUT", "errors": errors})
 
 
 def install_error_handlers(app: FastAPI):

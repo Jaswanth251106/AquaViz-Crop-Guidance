@@ -3,6 +3,7 @@
 import math
 import re
 from datetime import date
+from decimal import Decimal
 from numbers import Real
 
 from . import rules
@@ -16,6 +17,21 @@ _MONTHS["sept"] = 9
 
 _NEED_ORDER = {"Low": 0, "Medium": 1, "High": 2}
 
+# Longer strings are never a valid month or depth.
+_MAX_TEXT_LENGTH = 64
+_MAX_ECHO_LENGTH = 50
+# Plain ASCII decimals only: float() would also take "1e2", "1_8" and non-English digits.
+_DECIMAL_TEXT = re.compile(r"[+-]?(\d+(\.\d*)?|\.\d+)", re.ASCII)
+
+
+def _show(value):
+    """Quote a rejected value in an error message without echoing all of it."""
+    try:
+        text = repr(value)
+    except (ValueError, RecursionError):  # huge integer or very deep nesting
+        return "a value too large to show"
+    return text if len(text) <= _MAX_ECHO_LENGTH else text[: _MAX_ECHO_LENGTH - 3] + "..."
+
 
 class InputError(ValueError):
     def __init__(self, errors: list[str]):
@@ -26,20 +42,26 @@ class InputError(ValueError):
 def _parse_month(month):
     """Return 1-12, or None if the value is not a month."""
     if isinstance(month, str):
+        if len(month) > _MAX_TEXT_LENGTH:
+            return None
         text = month.strip().lower()
         if text in _MONTHS:
             return _MONTHS[text]
-        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text, re.ASCII):
             try:
                 return date.fromisoformat(text).month
             except ValueError:
                 return None
-        if not re.fullmatch(r"\d{1,2}(\.0+)?", text):
+        if not re.fullmatch(r"\d{1,2}(\.0+)?", text, re.ASCII):
             return None
         month = float(text)
-    if isinstance(month, Real) and not isinstance(month, bool) and month in range(1, 13):
-        return int(month)
-    return None
+    if isinstance(month, bool) or not isinstance(month, (Real, Decimal)):
+        return None
+    try:
+        number = float(month)
+    except (OverflowError, ValueError):
+        return None
+    return int(number) if number in range(1, 13) else None
 
 
 def _parse_gwl(gwl, errors, notes):
@@ -47,17 +69,14 @@ def _parse_gwl(gwl, errors, notes):
     if gwl is None:
         errors.append("gwl is required: groundwater level in metres below ground.")
         return None
-    if isinstance(gwl, str):
-        try:
-            gwl = float(gwl.strip())
-        except ValueError:
-            pass  # still a str, rejected below
-    if isinstance(gwl, bool) or not isinstance(gwl, Real):
-        errors.append(f"gwl must be a number of metres, got {gwl!r}.")
+    if isinstance(gwl, str) and len(gwl) <= _MAX_TEXT_LENGTH and _DECIMAL_TEXT.fullmatch(gwl.strip()):
+        gwl = float(gwl.strip())
+    if isinstance(gwl, bool) or not isinstance(gwl, (Real, Decimal)):
+        errors.append(f"gwl must be a number of metres, got {_show(gwl)}.")
         return None
     try:
         value = float(gwl)
-    except OverflowError:
+    except (OverflowError, ValueError):  # huge integer or signalling NaN
         value = math.inf
     if not math.isfinite(value):
         errors.append("gwl must be a finite number.")
@@ -71,27 +90,32 @@ def _parse_gwl(gwl, errors, notes):
         return None
     if value < 0:
         notes.append(f"Negative gwl {value:g} was read as a depth of {depth:g} m below ground.")
+    if depth == 0:
+        notes.append(
+            "Groundwater depth is 0 m, which means water at ground level. "
+            "Please check that this reading is correct and not a missing value."
+        )
     return depth
 
 
 def _crop_item(crop, band, depth_text, level, allowed):
     name, need = crop["crop"], crop["water_need"]
     if need not in allowed:
-        verdict = "which is more than this water level and season can support"
-    elif need == "Medium":
-        verdict = "which is easily met" if level >= 3 else "which is workable with careful irrigation"
+        verdict = "is not advised for this water level and season"
+    elif need == "Medium" and level < 3:
+        verdict = "is suggested only with careful irrigation"
     else:
-        verdict = "which this water level and season can support"
+        verdict = "is suggested for this water level and season"
     fao = crop["fao_range_mm"]
     return {
         "crop": name,
         "water_need": need,
         "water_need_detail": (
             f"{fao[0]}-{fao[1]} mm over the growing period (FAO)" if fao
-            else f"{need.lower()}-water crop (agronomic guidance)"
+            else f"{need} water need, not yet confirmed by an expert"
         ),
         "reason": (
-            f"{name} has a {need.lower()} water need, {verdict}. {crop['why']} "
+            f"{name} has a {need.lower()} water need and {verdict}. {crop['why']} "
             f"Groundwater is {depth_text} m below ground ({band['name']} band)."
         ),
     }
@@ -105,7 +129,7 @@ def recommend_crops(gwl, month) -> dict:
     errors, notes = [], []
     month_number = _parse_month(month)
     if month_number is None:
-        errors.append(f"month must be 1-12, a month name or a YYYY-MM-DD date, got {month!r}.")
+        errors.append(f"month must be 1-12, a month name or a YYYY-MM-DD date, got {_show(month)}.")
     depth = _parse_gwl(gwl, errors, notes)
     if errors:
         raise InputError(errors)
@@ -124,12 +148,16 @@ def recommend_crops(gwl, month) -> dict:
             target.append(_crop_item(crop, band, depth_text, level, allowed))
     recommended.sort(key=lambda item: _NEED_ORDER[item["water_need"]])
 
-    if level > band["level"]:
-        season_effect = f"{season} raises the water level one step, from {band['name']} to {effective_band}."
-    elif level < band["level"]:
-        season_effect = f"{season} lowers the water level one step, from {band['name']} to {effective_band}."
+    if level != band["level"]:
+        step = "better" if level > band["level"] else "worse"
+        season_effect = (
+            f"It is {season}, so crops are suggested as for {effective_band} water, "
+            f"one step {step} than your {band['name']} reading."
+        )
+    elif rules.SEASON_ADJUSTMENT[season]:
+        season_effect = f"Your water level is already {effective_band}, so {season} does not change the suggestions."
     else:
-        season_effect = f"{season} leaves the water level at {effective_band}."
+        season_effect = f"It is {season}, so crops are suggested for your water level as it is: {effective_band}."
 
     advisories = []
     if level <= 1:
